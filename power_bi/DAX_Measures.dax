@@ -1,0 +1,156 @@
+// Create these as measures in a dedicated _DAX_Measures table.
+// Order KPIs use the order grain. Product visuals use the line-item grain.
+
+Total Orders =
+COUNTROWS(fact_orders)
+
+Completed Orders =
+CALCULATE(
+    [Total Orders],
+    fact_orders[order_status] = "Completed"
+)
+
+Completed Net Revenue =
+CALCULATE(
+    SUMX(
+        fact_orders,
+        fact_orders[total_gross_amount]
+            - fact_orders[discount_amount]
+            - fact_orders[refunded_amount]
+    ),
+    fact_orders[order_status] = "Completed"
+)
+
+Completed Order COGS =
+CALCULATE(
+    SUM(fact_order_items[line_total_cost]),
+    fact_orders[order_status] = "Completed"
+)
+
+Gross Profit =
+[Completed Net Revenue] - [Completed Order COGS]
+
+Gross Margin % =
+DIVIDE([Gross Profit], [Completed Net Revenue], 0)
+
+Average Order Value =
+DIVIDE([Completed Net Revenue], [Completed Orders], 0)
+
+Units Sold =
+CALCULATE(
+    SUM(fact_order_items[quantity]),
+    fact_orders[order_status] = "Completed"
+)
+
+Product Gross Revenue =
+CALCULATE(
+    SUM(fact_order_items[line_gross_revenue]),
+    fact_orders[order_status] = "Completed"
+)
+
+Product Gross Profit =
+CALCULATE(
+    SUM(fact_order_items[line_gross_profit]),
+    fact_orders[order_status] = "Completed"
+)
+
+Product Gross Margin % =
+DIVIDE([Product Gross Profit], [Product Gross Revenue], 0)
+
+Revenue Previous Month =
+CALCULATE(
+    [Completed Net Revenue],
+    DATEADD(dim_date[calendar_date], -1, MONTH)
+)
+
+MoM Revenue Growth % =
+DIVIDE(
+    [Completed Net Revenue] - [Revenue Previous Month],
+    [Revenue Previous Month],
+    0
+)
+
+Revenue Same Period Last Year =
+CALCULATE(
+    [Completed Net Revenue],
+    SAMEPERIODLASTYEAR(dim_date[calendar_date])
+)
+
+YoY Revenue Growth % =
+DIVIDE(
+    [Completed Net Revenue] - [Revenue Same Period Last Year],
+    [Revenue Same Period Last Year],
+    0
+)
+
+Revenue 3-Month Moving Average =
+AVERAGEX(
+    DATESINPERIOD(
+        dim_date[calendar_date],
+        MAX(dim_date[calendar_date]),
+        -3,
+        MONTH
+    ),
+    [Completed Net Revenue]
+)
+
+Active Customers =
+CALCULATE(
+    DISTINCTCOUNT(fact_orders[customer_key]),
+    fact_orders[order_status] = "Completed"
+)
+
+Customer Lifetime Value Proxy =
+DIVIDE([Completed Net Revenue], [Active Customers], 0)
+
+Repeat Customers =
+COUNTROWS(
+    FILTER(
+        VALUES(dim_customer[customer_key]),
+        CALCULATE([Completed Orders]) > 1
+    )
+)
+
+Repeat Purchase Rate % =
+DIVIDE([Repeat Customers], [Active Customers], 0)
+
+Returned Orders =
+CALCULATE(
+    DISTINCTCOUNT(fact_returns[order_id])
+)
+
+Refunded Amount =
+SUM(fact_returns[refunded_amount])
+
+Return Rate % =
+DIVIDE([Returned Orders], [Completed Orders], 0)
+
+Payment Attempts =
+COUNTROWS(fact_payments)
+
+Failed Payment Attempts =
+CALCULATE(
+    [Payment Attempts],
+    fact_payments[payment_status] = "Failed"
+)
+
+Failed Payment Volume =
+CALCULATE(
+    SUM(fact_payments[amount]),
+    fact_payments[payment_status] = "Failed"
+)
+
+Payment Failure Rate % =
+DIVIDE([Failed Payment Attempts], [Payment Attempts], 0)
+
+Gateway Fees =
+SUM(fact_payments[gateway_fee])
+
+Captured Payment Volume =
+CALCULATE(
+    SUM(fact_payments[amount]),
+    fact_payments[payment_status] = "Captured"
+)
+
+Effective Gateway Fee % =
+DIVIDE([Gateway Fees], [Captured Payment Volume], 0)

@@ -1,0 +1,66 @@
+{
+  "name": "OmniFlow Dark Modern RevOps",
+  "dataColors": [
+    "#38BDF8",
+    "#34D399",
+    "#F59E0B",
+    "#F43F5E",
+    "#818CF8",
+    "#A78BFA",
+    "#F472B6",
+    "#2DD4BF"
+  ],
+  "background": "#0F172A",
+  "foreground": "#F8FAFC",
+  "tableAccent": "#38BDF8",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#1E293B" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#334155" } },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#F8FAFC" } },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#000000" } },
+            "position": "Outer",
+            "preset": "Custom",
+            "shadowSpread": 2,
+            "shadowBlur": 6,
+            "shadowAngle": 90,
+            "shadowDistance": 3,
+            "transparency": 70
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#090D16" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+venv/
+ENV/
+
+# Database files
+*.db-journal
+*.sqlite-journal
+
+# Reports output logs (optional to keep or gitignore)
+*.log
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# Runtime-generated outputs (recreated by the pipeline/export commands)
+data/
+reports/
+power_bi/data_sources/
